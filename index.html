@@ -267,6 +267,7 @@ const feedback = get('feedback');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const token = new URLSearchParams(location.search).get('geschenk');
 const standalone = true;
+const CODES = {"4cde394ff1c3384692eb3a90af4074ff46a6a1b4c3a68793d152bdc7ee2248c4":"carmen","d5f9e0171e330d7ef7232d3c7b3a121ca39d832a51ecb824566f56bc375e8ad0":"guni","f79495dcde21ea624cfed2e194b892bf871a1e84f1bbb53e2394bb809e2c1885":"birgit","b18f0e41927b0077476932c1d2f4854cb2d41af9783329e41ad9927af9d459e5":"gitti","d8ac69268cc4e1e93d5d1fdebef8356d78627de47fa8403a0c6ee4ff43457e45":"alex","86f743bdb67cc562d416322afb2c6dae4c527c1a56d4a29627dfa9c6a1d72d3f":"joerg","4d1d11eee4c2683615c79c92843a9d07cba72b09283b7d54505da2a694524d76":"simon","6b22cd7984ff9ab99e06738f8dfd1bbb1dcc16e20b0fcf0d5a8f92a87c4219ee":"schusti"};
 let ownGift = null;
 let gifts = [];
 let scene;
@@ -289,8 +290,10 @@ function status(message) {
 
 async function lookup(gift) {
   if (standalone) {
-    const key=token.trim().toLocaleLowerCase('de-AT');
-    const recipient=gifts.find(entry=>entry.id===key || entry.name.toLocaleLowerCase('de-AT')===key);
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token.trim()));
+    const key = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+    const recipientId = CODES[key];
+    const recipient = gifts.find(entry => entry.id === recipientId);
     if(!recipient || (gift && gift!==recipient.id)) throw Error('Dieser Geschenklink gehört zu keinem passenden Packerl.');
     return gift ? {title:'Für '+recipient.name,message:'Hier steht später deine persönliche Weihnachtsnachricht.'} : {id:recipient.id};
   }
@@ -486,7 +489,7 @@ function initControls() {
 }
 
 async function start() {
-  demoOpen = !token;
+  demoOpen = false;
   gifts = [{"id":"carmen","name":"Carmen","color":"#823634","ribbon":"#d8ab64","angle":0.06,"radius":1.55,"width":0.87,"height":0.61,"depth":0.65},{"id":"guni","name":"Guni","color":"#b67c43","ribbon":"#793d34","angle":-0.73,"radius":1.59,"width":0.63,"height":0.83,"depth":0.58},{"id":"birgit","name":"Birgit","color":"#335749","ribbon":"#dcb574","angle":0.66,"radius":1.64,"width":0.91,"height":0.42,"depth":0.69},{"id":"gitti","name":"Gitti","color":"#775748","ribbon":"#edc386","angle":1.46,"radius":1.55,"width":0.71,"height":0.63,"depth":0.66},{"id":"alex","name":"Alex","color":"#8b3c2b","ribbon":"#d5ae76","angle":2.22,"radius":1.57,"width":0.66,"height":0.78,"depth":0.57},{"id":"joerg","name":"Jörg","color":"#a76f36","ribbon":"#294435","angle":3.141592653589793,"radius":1.64,"width":0.85,"height":0.51,"depth":0.64},{"id":"simon","name":"Simon","color":"#2c5b52","ribbon":"#d9ac68","angle":-2.37,"radius":1.59,"width":0.68,"height":0.81,"depth":0.6},{"id":"schusti","name":"Schusti","color":"#6e4a36","ribbon":"#c88c58","angle":-1.53,"radius":1.62,"width":0.9,"height":0.45,"depth":0.67}]
 ;
   try { scene = await createScene(canvas,gifts); }
