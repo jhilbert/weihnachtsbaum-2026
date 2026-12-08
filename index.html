@@ -400,6 +400,19 @@ function createScene(canvas, gifts) {
       top = nextTop;
       Object.assign(stage.style, { width: width + 'px', height: height + 'px', left: left + 'px', top: top + 'px' });
       stage.style.setProperty('--snow-travel', height * 1.1 + 'px');
+      const music = document.getElementById('music-toggle');
+      const inset = Math.min(22, Math.max(10, window.innerWidth * .02));
+      music.style.left = (left + inset) + 'px';
+      music.style.top = (top + height - 46 - inset) + 'px';
+      music.style.bottom = 'auto';
+      const controls = document.querySelector('.controls');
+      const previousShift = Number(controls.dataset.imageShift || 0);
+      const controlsRect = controls.getBoundingClientRect();
+      const controlsCenter = controlsRect.left + controlsRect.width / 2 - previousShift;
+      const imageCenter = canvas.getBoundingClientRect().left + left + width / 2;
+      const shift = imageCenter - controlsCenter;
+      controls.style.transform = 'translateX(' + shift + 'px)';
+      controls.dataset.imageShift = String(shift);
     }
     dirty = false;
   }
