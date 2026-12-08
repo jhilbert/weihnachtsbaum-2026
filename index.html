@@ -133,7 +133,7 @@ dialog .signature { margin:19px 0 0; font:italic 1.35rem var(--serif) !important
              linear-gradient(213deg,transparent 49%,#b79265 50%,transparent 52%) top right/50% 70% no-repeat,#f2dfbc;
   animation:paper-rise .56s ease-out both; }
 @keyframes paper-rise { from { opacity:0; transform:translate(-50%,0) scale(.4) rotate(-9deg); } 35% { opacity:1; } to { transform:translate(-50%,-85px) scale(1.5) rotate(3deg); } }
-@media (max-width:730px) and (orientation:portrait), (max-width:540px) { .stage { grid-row: 3 / 4; inset: 0 -8px; } }
+@media (max-width:730px) and (orientation:portrait), (max-width:540px) { .stage { position:relative; grid-row:3 / 4; inset:auto; width:calc(100% + 16px); margin-inline:-8px; min-width:0; } }
 .candlelight { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
 .candlelight i { position:absolute; border-radius:65% 45% 45% 45%; transform:translate(-50%,-50%);
   background:#fff7c6; box-shadow:0 0 3px #ffce83,0 0 8px 2px #fd9e4faa;
