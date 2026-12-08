@@ -60,6 +60,7 @@ h1 em { font-weight: inherit; display: block; color: #f0c991; }
   min-height: 44px; padding: 0 15px; border-radius: 999px; border: 1px solid #e3b97660;
   color: var(--ivory); background: #141711c9; font-size: .87rem;
 }
+.controls-label { flex-basis: 100%; text-align: center; color: #f0dab7; font-size: .85rem; letter-spacing: .02em; }
 .controls button:hover { background: #4b3726; }
 .controls .turn { padding: 0; width: 44px; font: 25px var(--serif); color: var(--gold); }
 .hint { color: #e0ccae; padding: 0 3px; font-size: .84rem; }
@@ -155,6 +156,7 @@ dialog p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
       <div id="fallback" hidden><p>Die Bilder konnten nicht geladen werden. Hier findest du die Packerln.</p><div id="fallback-gifts"></div></div>
     </section>
     <div class="controls" aria-label="Christbaum bedienen">
+      <span class="controls-label">Christbaum drehen: wischen oder Pfeile antippen</span>
       <button type="button" class="turn" id="left" aria-label="Nach links drehen">‹</button>
       <button id="spin" type="button">Drehung anhalten</button>
       <button type="button" class="turn" id="right" aria-label="Nach rechts drehen">›</button>
@@ -170,7 +172,7 @@ dialog p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
       <p id="card-message"></p>
       <p class="signature">Josef</p>
       <section id="personal-audio" class="personal-audio" hidden aria-label="Persönliche Nachricht">
-        <strong>Eine persönliche Nachricht für dich</strong>
+        <strong>❤️ 🎄 Eine Nachricht für dich ganz persönlich ✨</strong>
         <p id="audio-status" role="status">Nachricht wird vorbereitet …</p>
         <audio id="audio-player" controls preload="metadata" hidden aria-label="Persönliche Nachricht abspielen"></audio>
       </section>
@@ -188,6 +190,10 @@ function createScene(canvas, gifts) {
   let still = document.getElementById('winter-cover');
   const video = document.createElement('video');
   video.muted = true;
+  video.defaultMuted = true;
+  video.setAttribute('muted', '');
+  video.setAttribute('playsinline', '');
+  video.setAttribute('webkit-playsinline', '');
   video.loop = true;
   video.playsInline = true;
   video.preload = 'auto';
@@ -219,15 +225,18 @@ function createScene(canvas, gifts) {
   let issuedFrame = 0;
   let stillIndex = 0;
   let pendingStill = -1;
+  let spinPosition = 0;
+  let lastSpinTime = 0;
   let width = 0, height = 0, left = 0, top = 0;
 
   function caption() {
-    play.textContent = auto ? 'Drehung anhalten' : 'Drehung starten';
+    play.textContent = auto ? '❚❚ Anhalten' : '▶ Automatisch drehen';
   }
 
   function halt() {
     auto = false;
     video.pause();
+    lastSpinTime = 0;
     caption();
     return shown;
   }
@@ -244,16 +253,27 @@ function createScene(canvas, gifts) {
     video.currentTime = (index + .2) / winter.fps;
   }
 
+  function useStillSpin() {
+    if (!auto) return;
+    useStills = true;
+    video.pause();
+    video.hidden = true;
+    spinPosition = shown;
+    lastSpinTime = 0;
+    dirty = true;
+  }
+
   function run() {
     auto = true;
     caption();
-    if (!ready) return;
+    if (!ready) { useStillSpin(); return; }
     if (useStills) {
       useStills = false;
       issuedFrame = -1;
       seek(wrap(Math.round(shown / videoStep), winter.frameCount));
     }
-    video.play().catch(halt);
+    video.hidden = false;
+    video.play().catch(useStillSpin);
   }
 
   async function presentStill(index) {
@@ -289,6 +309,7 @@ function createScene(canvas, gifts) {
   caption();
   video.addEventListener('loadeddata', () => {
     ready = true;
+    if (useStills) return;
     useStills = false;
     if (stillIndex === 0) presentVideo(0);
     dirty = true;
@@ -303,8 +324,7 @@ function createScene(canvas, gifts) {
   video.addEventListener('error', () => {
     ready = false;
     useStills = true;
-    halt();
-    play.hidden = true;
+    if (auto) useStillSpin();
     dirty = true;
   });
   if (hasFrameCallback) {
@@ -317,16 +337,21 @@ function createScene(canvas, gifts) {
   if (video.canPlayType('video/mp4')) {
     video.src = winter.video;
   } else {
-    auto = false;
-    play.hidden = true;
+    useStills = true;
   }
+  if (auto) setTimeout(() => { if (!ready && auto && !useStills) useStillSpin(); }, 3000);
 
-  function frame(angle) {
+  function frame(angle, now) {
     if (ready && !useStills) {
       if (auto && !hasFrameCallback && !video.seeking) presentVideo(video.currentTime);
       const index = wrap(Math.round(angle / videoStep), winter.frameCount);
       if (!auto && !video.seeking && index !== issuedFrame) seek(index);
     } else {
+      if (auto && useStills) {
+        if (lastSpinTime) spinPosition += Math.min(now - lastSpinTime, .1) * .22;
+        lastSpinTime = now;
+        angle = spinPosition;
+      }
       const index = wrap(Math.round(angle / stillStep), winter.stills.length);
       if (index !== stillIndex || !video.hidden) void presentStill(index);
       else pendingStill = -1;
@@ -359,9 +384,9 @@ function createScene(canvas, gifts) {
   return {
     frame, halt, frontAngle, showStill,
     get settled() { return ready && !useStills ? !video.seeking : pendingStill === -1; },
-    get running() { return auto && ready; },
+    get running() { return auto && (ready || useStills); },
     get angle() { return shown; },
-    get animated() { return dirty || (auto && ready && !hasFrameCallback); },
+    get animated() { return dirty || (auto && (useStills || (ready && !hasFrameCallback))); },
     restAngle: angle => angle,
     boxes: gifts.map((_, i) => ({ anchor: i, center: i })),
     project(i) {
@@ -419,7 +444,7 @@ async function lookup(gift) {
     const recipientId = CODES[key];
     const recipient = gifts.find(entry => entry.id === recipientId);
     if(!recipient || (gift && gift!==recipient.id)) throw Error('Dieser Geschenklink gehört zu keinem passenden Packerl.');
-    return gift ? {title:'Für '+recipient.name,message:'Hier steht später deine persönliche Weihnachtsnachricht.'} : {id:recipient.id};
+    return gift ? {title:'Für '+recipient.name,message:'Ein besinnliches und frohes Weihnachten dir und deiner Familie!'} : {id:recipient.id};
   }
   const response = await fetch('/api/gift', {
     method: 'POST',
@@ -497,7 +522,7 @@ async function openGift(gift) {
   try {
     const message = token ? await lookup(gift.id) : {
       title: 'Für ' + gift.name,
-      message: 'Hier steht später deine persönliche Weihnachtsnachricht.',
+      message: 'Ein besinnliches und frohes Weihnachten dir und deiner Familie!',
     };
     rotate(gift);
     if(scene){
