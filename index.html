@@ -60,7 +60,9 @@ h1 em { font-weight: inherit; display: block; color: #f0c991; }
   min-height: 44px; padding: 0 15px; border-radius: 999px; border: 1px solid #e3b97660;
   color: var(--ivory); background: #141711c9; font-size: .87rem;
 }
-.controls-label { flex-basis: 100%; text-align: center; color: #f0dab7; font-size: .85rem; letter-spacing: .02em; }
+.controls #spin { min-height: 52px; min-width: 190px; padding: 0 22px; background: linear-gradient(135deg, #f3d9a8, #d7ad70); color: #39291d; border: 1px solid #f3d9a8; font-size: 1rem; font-weight: 700; box-shadow: 0 3px 16px #0006; }
+.controls #spin:hover { background: #ffe4af; }
+.controls #spin:focus-visible { outline: 3px solid #fff3d4; outline-offset: 3px; }
 .controls button:hover { background: #4b3726; }
 .controls .turn { padding: 0; width: 44px; font: 25px var(--serif); color: var(--gold); }
 .hint { color: #e0ccae; padding: 0 3px; font-size: .84rem; }
@@ -147,7 +149,7 @@ dialog p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
     <header class="masthead"><span class="star" aria-hidden="true">✦</span><span>PERCHTOLDSDORF · WEIHNACHTEN 2026</span><span class="hairline"></span></header>
     <section class="intro" aria-labelledby="heading">
       <h1 id="heading">Danke, dass es <em>dich gibt.</em></h1>
-      <p id="greeting">Tipp auf DEIN Namensschild, um es zu öffnen.</p>
+      <p id="greeting">Lass den Baum sich drehen und tippe auf das Packerl mit deinem Namen.</p>
       <p class="signature">Josef</p>
     </section>
     <section id="stage" class="stage" aria-label="Interaktiver Christbaum">
@@ -156,7 +158,6 @@ dialog p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
       <div id="fallback" hidden><p>Die Bilder konnten nicht geladen werden. Hier findest du die Packerln.</p><div id="fallback-gifts"></div></div>
     </section>
     <div class="controls" aria-label="Christbaum bedienen">
-      <span class="controls-label">Christbaum drehen: wischen oder Pfeile antippen</span>
       <button type="button" class="turn" id="left" aria-label="Nach links drehen">‹</button>
       <button id="spin" type="button">Drehung anhalten</button>
       <button type="button" class="turn" id="right" aria-label="Nach rechts drehen">›</button>
@@ -217,7 +218,7 @@ function createScene(canvas, gifts) {
   const videoStep = tau / winter.frameCount;
   const stillStep = tau / winter.stills.length;
   const hasFrameCallback = typeof video.requestVideoFrameCallback === 'function';
-  let auto = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let auto = !matchMedia('(prefers-reduced-motion: reduce)').matches && !matchMedia('(pointer: coarse)').matches;
   let ready = false;
   let useStills = false;
   let dirty = true;
@@ -230,7 +231,7 @@ function createScene(canvas, gifts) {
   let width = 0, height = 0, left = 0, top = 0;
 
   function caption() {
-    play.textContent = auto ? '❚❚ Anhalten' : '▶ Automatisch drehen';
+    play.textContent = auto ? '❚❚ Drehung anhalten' : '▶ Baum drehen';
   }
 
   function halt() {
@@ -266,8 +267,8 @@ function createScene(canvas, gifts) {
   function run() {
     auto = true;
     caption();
-    if (!ready) { useStillSpin(); return; }
-    if (useStills) {
+    if (!video.canPlayType('video/mp4')) { useStillSpin(); return; }
+    if (ready && useStills) {
       useStills = false;
       issuedFrame = -1;
       seek(wrap(Math.round(shown / videoStep), winter.frameCount));
@@ -311,7 +312,7 @@ function createScene(canvas, gifts) {
     ready = true;
     if (useStills) return;
     useStills = false;
-    if (stillIndex === 0) presentVideo(0);
+    if (stillIndex === 0 && !auto) presentVideo(0);
     dirty = true;
     if (auto) run();
   }, { once: true });
@@ -339,7 +340,6 @@ function createScene(canvas, gifts) {
   } else {
     useStills = true;
   }
-  if (auto) setTimeout(() => { if (!ready && auto && !useStills) useStillSpin(); }, 3000);
 
   function frame(angle, now) {
     if (ready && !useStills) {
@@ -509,11 +509,9 @@ function rotate(gift) {
 async function openGift(gift) {
   if (opening || card.open) return;
   if (token && ownGift !== gift.id) {
-    status(ownGift ? 'Dieses Packerl ist für jemand anderen.' : 'Das Packerl braucht einen gültigen Geschenklink.');
     return;
   }
   if (!token && !demoOpen) {
-    status('Jedes Packerl öffnet sich mit dem passenden Geschenklink.');
     return;
   }
   opening = true;
