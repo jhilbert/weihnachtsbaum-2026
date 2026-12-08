@@ -60,7 +60,7 @@ h1 em { font-weight: inherit; display: block; color: #f0c991; }
   min-height: 44px; padding: 0 15px; border-radius: 999px; border: 1px solid #e3b97660;
   color: var(--ivory); background: #141711c9; font-size: .87rem;
 }
-.controls #spin { min-height: 52px; min-width: 190px; padding: 0 22px; background: linear-gradient(135deg, #f3d9a8, #d7ad70); color: #39291d; border: 1px solid #f3d9a8; font-size: 1rem; font-weight: 700; box-shadow: 0 3px 16px #0006; }
+.controls #spin { height: 52px; width: min(230px, calc(100vw - 80px)); padding: 0 12px; background: linear-gradient(135deg, #f3d9a8, #d7ad70); color: #39291d; border: 1px solid #f3d9a8; font-size: 1rem; font-weight: 700; box-shadow: 0 3px 16px #0006; }
 .controls #spin:hover { background: #ffe4af; }
 .controls #spin:focus-visible { outline: 3px solid #fff3d4; outline-offset: 3px; }
 .controls button:hover { background: #4b3726; }
@@ -158,9 +158,7 @@ dialog p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
       <div id="fallback" hidden><p>Die Bilder konnten nicht geladen werden. Hier findest du die Packerln.</p><div id="fallback-gifts"></div></div>
     </section>
     <div class="controls" aria-label="Christbaum bedienen">
-      <button type="button" class="turn" id="left" aria-label="Nach links drehen">‹</button>
       <button id="spin" type="button">Drehung anhalten</button>
-      <button type="button" class="turn" id="right" aria-label="Nach rechts drehen">›</button>
 
     </div>
     <p id="feedback" class="feedback" role="status"></p>
@@ -629,8 +627,6 @@ function turn(amount) {
 }
 
 function initControls() {
-  get('left').addEventListener('click', () => turn(-Math.PI/4));
-  get('right').addEventListener('click', () => turn(Math.PI/4));
   controls.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
@@ -698,8 +694,6 @@ async function start() {
     requestAnimationFrame(draw);
   } else {
     get('fallback').hidden = false;
-    get('left').hidden = true;
-    get('right').hidden = true;
     get('spin').hidden = true;
     for (const gift of gifts) gift.fallbackButton = tag(gift,get('fallback-gifts'));
   }
