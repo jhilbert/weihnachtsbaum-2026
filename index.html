@@ -81,7 +81,7 @@ dialog[open] { animation: unfold .48s ease both; }
 dialog::backdrop { background: #0c100caa; backdrop-filter: blur(7px); }
 dialog article { position:relative; padding:clamp(38px, 7vw, 58px) clamp(24px, 7vw, 54px) clamp(32px, 6vw, 48px); border:1px solid #c3a577; text-align:center; background:radial-gradient(ellipse at 50% 0%, #fffaf0, #f8ecd5 72%, #f0dfc2); }
 dialog article::before, dialog article::after { position:absolute; top:14px; color:#ac7d3e; font-size:15px; content:'✧'; }
-dialog article::before { left:16px; } dialog article::after { right:16px; }
+dialog article::before { left:16px; } dialog article::after { display:none; }
 .card-kicker { margin:0 0 15px; font:600 10px/1.4 system-ui,sans-serif; text-transform:uppercase; letter-spacing:.2em; color:#8b623d; }
 .card-divider { display:flex; align-items:center; justify-content:center; gap:11px; max-width:210px; margin:23px auto; color:#a47840; font-size:15px; }
 .card-divider::before, .card-divider::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,transparent,#c7a46f); }
@@ -193,7 +193,7 @@ dialog .signature { margin:19px 0 0; font:italic 1.35rem var(--serif) !important
   <dialog id="card">
     <article>
       <button id="close" type="button" aria-label="Karte schließen">×</button>
-      <p class="card-kicker">Ein Weihnachtsgruß für dich</p>
+      <p class="card-kicker">Ein Weihnachtsgruß</p>
       <h2 id="card-title"></h2>
       <div class="card-divider" aria-hidden="true">✦</div>
       <p id="card-message"></p>
