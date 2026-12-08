@@ -232,7 +232,7 @@ function createScene(canvas, gifts) {
   let width = 0, height = 0, left = 0, top = 0;
 
   function caption() {
-    play.textContent = auto ? '❚❚ Drehung anhalten' : '▶ Baum drehen';
+    play.textContent = auto ? '❚❚ Drehung anhalten' : '▶ ♫ Baum drehen';
   }
 
   function halt() {
@@ -533,6 +533,9 @@ musicToggle.addEventListener('click', () => {
   if (backgroundMusic.paused) { musicEnabled = true; startMusic(); }
   else { musicEnabled = false; backgroundMusic.pause(); }
 });
+get('spin').addEventListener('click', () => {
+  if (!scene?.running && backgroundMusic.paused) startMusic();
+}, {capture:true});
 document.addEventListener('pointerdown', event => {
   if (event.target.closest('#music-toggle') || card.open || opening) return;
   if (musicEnabled && backgroundMusic.paused) startMusic();
